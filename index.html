@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rekap GB &amp; Saldo Bulanan</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg1:#dfe9ff;--bg2:#f3e4ff;--ink:#14213d;--soft:#55607a;--glass:rgba(255,255,255,.42);--glass2:rgba(255,255,255,.6);--edge:rgba(255,255,255,.85);--shadow:rgba(60,80,140,.25);--g:#0a8f5a;--r:#d6334a;--acc:#4f7cff;--o1:#7aa2ff;--o2:#ff8ad6;--o3:#6fe3d0;--field:rgba(255,255,255,.55);
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg1:#0b1022;--bg2:#1a1038;--ink:#eef2ff;--soft:#a3adc9;--glass:rgba(255,255,255,.08);--glass2:rgba(255,255,255,.14);--edge:rgba(255,255,255,.28);--shadow:rgba(0,0,0,.5);--g:#5ee6a8;--r:#ff7b8f;--acc:#7b9bff;--o1:#3a5cff;--o2:#c030a8;--o3:#10a79a;--field:rgba(255,255,255,.1);color-scheme:dark}}
+:root[data-theme="dark"]{--bg1:#0b1022;--bg2:#1a1038;--ink:#eef2ff;--soft:#a3adc9;--glass:rgba(255,255,255,.08);--glass2:rgba(255,255,255,.14);--edge:rgba(255,255,255,.28);--shadow:rgba(0,0,0,.5);--g:#5ee6a8;--r:#ff7b8f;--acc:#7b9bff;--o1:#3a5cff;--o2:#c030a8;--o3:#10a79a;--field:rgba(255,255,255,.1);color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.45 'Inter',-apple-system,'Segoe UI',system-ui,sans-serif;background:linear-gradient(135deg,var(--bg1),var(--bg2));background-attachment:fixed;position:relative;overflow-x:hidden}
+.orb{position:fixed;border-radius:50%;filter:blur(70px);opacity:.75;z-index:0;pointer-events:none}
+.o1{width:380px;height:380px;background:var(--o1);top:-90px;left:-80px}
+.o2{width:340px;height:340px;background:var(--o2);top:30%;right:-100px}
+.o3{width:360px;height:360px;background:var(--o3);bottom:-100px;left:25%}
+.wrap{position:relative;z-index:1;max-width:1000px;margin:0 auto;padding:22px 14px 60px}
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:4px 0 2px}
+.sub{color:var(--soft);margin:0 0 18px}
+.glass{background:linear-gradient(135deg,var(--glass2),var(--glass));backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid var(--edge);border-radius:24px;padding:16px 18px;box-shadow:0 10px 30px var(--shadow),inset 0 1px 0 var(--edge),inset 0 -1px 0 rgba(255,255,255,.1)}
+.grid{display:grid;gap:14px}
+.top{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:14px 0 18px}
+.stat small{display:block;color:var(--soft);font-size:13px;font-weight:500}
+.stat b{display:block;font-size:21px;font-weight:700;letter-spacing:-.02em;margin-top:2px;word-break:break-all}
+.stat i{font-style:normal;font-size:12px;color:var(--soft)}
+.hero{background:linear-gradient(135deg,rgba(79,124,255,.55),rgba(255,138,214,.45));color:#fff}
+.hero small,.hero i{color:rgba(255,255,255,.85)}
+.pos{color:var(--g)}.neg{color:var(--r)}
+label{display:block;font-size:12.5px;font-weight:500;color:var(--soft);margin-bottom:4px}
+input,textarea{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--edge);border-radius:14px;padding:10px 12px;box-shadow:inset 0 1px 3px rgba(0,0,0,.08)}
+input:focus,textarea:focus{outline:2px solid var(--acc);outline-offset:1px}
+.form{grid-template-columns:repeat(auto-fit,minmax(130px,1fr));align-items:end}
+button{font:inherit;font-weight:600;cursor:pointer;color:#fff;background:linear-gradient(180deg,#7aa2ff,#4f7cff);border:1px solid rgba(255,255,255,.6);border-radius:14px;padding:10px 18px;box-shadow:0 6px 16px rgba(79,124,255,.45),inset 0 1px 0 rgba(255,255,255,.6);transition:transform .15s}
+button:hover{transform:translateY(-1px)}button:active{transform:scale(.97)}
+.ghost{background:var(--field);color:var(--ink);box-shadow:none;padding:5px 11px;font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tab{background:var(--field);color:var(--ink);box-shadow:none;padding:8px 16px}
+.tab.on{background:linear-gradient(180deg,#7aa2ff,#4f7cff);color:#fff}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:560px}
+th{font-size:12.5px;font-weight:600;color:var(--soft);text-align:left;padding:6px 8px;border-bottom:1px solid var(--edge)}
+td{padding:9px 8px;border-bottom:1px solid var(--edge)}
+td.n,th.n{text-align:right}
+tfoot td{border-bottom:none;font-weight:700}
+.tag{background:var(--field);border:1px solid var(--edge);border-radius:999px;padding:2px 10px;font-size:13px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:end;justify-content:space-between}
+.hint{font-size:13px;color:var(--soft);margin:10px 0 0}
+.empty{text-align:center;color:var(--soft);padding:20px}
+h2{font-size:18px;font-weight:600;margin:0 0 12px}
+.sec{margin-bottom:18px}
+svg.ch{width:100%;height:auto;display:block}
+.bp{fill:var(--g)}.bn{fill:var(--r)}.ax{stroke:var(--soft);stroke-width:1;opacity:.5}.lb{fill:var(--soft);font-size:10px;text-anchor:middle}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
+<div class="wrap">
+  <h1>Rekap GB &amp; Saldo</h1>
+  <p class="sub">Catat GB, own, dan pengeluaran. Hasil sebulan terhitung otomatis.</p>
+
+  <div class="row glass">
+    <div style="min-width:150px"><label>Bulan</label><input type="month" id="bulan"></div>
+    <div style="min-width:150px"><label>Saldo awal (Rp)</label><input type="number" id="saldoAwal" placeholder="0"></div>
+    <div style="min-width:150px"><label>Harga per own (Rp)</label><input type="number" id="hargaOwn" placeholder="20000"></div>
+    <button id="resetBtn" class="ghost">Kosongkan bulan ini</button>
+  </div>
+
+  <div class="grid top">
+    <div class="glass stat"><small>Jumlah GB</small><b id="sGB">0</b><i id="sGBi"></i></div>
+    <div class="glass stat"><small>Untung GB</small><b id="sU">0</b><i id="sUi"></i></div>
+    <div class="glass stat"><small>Pendapatan own</small><b id="sOwn">0</b><i id="sOwnI"></i></div>
+    <div class="glass stat"><small>Pengeluaran</small><b id="sExp">0</b><i></i></div>
+    <div class="glass stat"><small>Bersih bulan ini</small><b id="sNet">0</b><i id="sNetI"></i></div>
+    <div class="glass stat hero"><small>Saldo akhir</small><b id="sSaldo">0</b><i id="sSaldoI"></i></div>
+  </div>
+
+  <div class="glass sec">
+    <h2>Untung bersih per hari</h2>
+    <div id="chart"></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab on" data-t="gb">GB</button>
+    <button class="tab" data-t="own">Own</button>
+    <button class="tab" data-t="exp">Pengeluaran</button>
+  </div>
+
+  <div id="p-gb">
+    <div class="glass sec">
+      <h2>Tambah GB</h2>
+      <div class="grid form">
+        <div><label>Tanggal</label><input type="date" id="fTgl"></div>
+        <div><label>Nama GB</label><input id="fGB" placeholder="mis. GB 1"></div>
+        <div><label>Open / orang (Rp)</label><input type="number" id="fOpen" placeholder="500"></div>
+        <div><label>Jumlah orang</label><input type="number" id="fOrg" value="4"></div>
+        <div><label>PP (Rp)</label><input type="number" id="fPP" placeholder="1500"></div>
+        <div><label>Untung (kosong = otomatis)</label><input type="number" id="fU" placeholder="otomatis"></div>
+        <button id="addGB">Simpan</button>
+      </div>
+      <p class="hint">Untung = (open × jumlah orang) − PP. Contoh: 500 × 4 = 2.000, PP 1.500, untung 500.</p>
+    </div>
+    <div class="glass sec scroll">
+      <table>
+        <thead><tr><th>Tgl</th><th>GB</th><th>Open × Org</th><th class="n">Masuk</th><th class="n">PP</th><th class="n">Untung</th><th></th></tr></thead>
+        <tbody id="tbGB"></tbody>
+        <tfoot><tr><td colspan="3">Total</td><td class="n" id="tMasuk">0</td><td class="n" id="tPP">0</td><td class="n" id="tU">0</td><td></td></tr></tfoot>
+      </table>
+      <div class="empty" id="eGB">Belum ada catatan GB.</div>
+    </div>
+  </div>
+
+  <div id="p-own" class="hide">
+    <div class="glass sec">
+      <h2>Tambah own</h2>
+      <div class="grid form">
+        <div><label>Tanggal</label><input type="date" id="oTgl"></div>
+        <div><label>Keterangan</label><input id="oKet" placeholder="mis. nama akun"></div>
+        <div><label>Jumlah own</label><input type="number" id="oQty" value="1"></div>
+        <div><label>Harga / own (Rp)</label><input type="number" id="oHarga" placeholder="20000"></div>
+        <button id="addOwn">Simpan</button>
+      </div>
+      <p class="hint">Total = jumlah own × harga per own. Harga default diambil dari kotak "Harga per own" di atas (Rp 20.000).</p>
+    </div>
+    <div class="glass sec scroll">
+      <table>
+        <thead><tr><th>Tgl</th><th>Keterangan</th><th class="n">Jumlah</th><th class="n">Harga</th><th class="n">Total</th><th></th></tr></thead>
+        <tbody id="tbOwn"></tbody>
+        <tfoot><tr><td colspan="2">Total</td><td class="n" id="tOQ">0</td><td class="n"></td><td class="n" id="tOT">0</td><td></td></tr></tfoot>
+      </table>
+      <div class="empty" id="eOwn">Belum ada catatan own.</div>
+    </div>
+  </div>
+
+  <div id="p-exp" class="hide">
+    <div class="glass sec">
+      <h2>Tambah pengeluaran</h2>
+      <div class="grid form">
+        <div><label>Tanggal</label><input type="date" id="xTgl"></div>
+        <div><label>Keterangan</label><input id="xKet" placeholder="mis. kuota, admin"></div>
+        <div><label>Nominal (Rp)</label><input type="number" id="xNom" placeholder="0"></div>
+        <button id="addExp">Simpan</button>
+      </div>
+    </div>
+    <div class="glass sec scroll">
+      <table>
+        <thead><tr><th>Tgl</th><th>Keterangan</th><th class="n">Nominal</th><th></th></tr></thead>
+        <tbody id="tbExp"></tbody>
+        <tfoot><tr><td colspan="2">Total</td><td class="n" id="tX">0</td><td></td></tr></tfoot>
+      </table>
+      <div class="empty" id="eExp">Belum ada pengeluaran.</div>
+    </div>
+  </div>
+
+  <div class="glass sec scroll">
+    <h2>Rekap harian &amp; saldo berjalan</h2>
+    <table>
+      <thead><tr><th>Tgl</th><th class="n">GB</th><th class="n">Untung GB</th><th class="n">Own</th><th class="n">Keluar</th><th class="n">Bersih</th><th class="n">Saldo</th></tr></thead>
+      <tbody id="tbDay"></tbody>
+    </table>
+    <div class="empty" id="eDay">Belum ada data.</div>
+  </div>
+
+  <div class="glass sec">
+    <div class="row">
+      <h2 style="margin:0">Salin rekap</h2>
+      <button id="csvBtn" class="ghost">Buat CSV &amp; salin</button>
+    </div>
+    <textarea id="csv" class="hide" rows="8" readonly style="margin-top:12px"></textarea>
+    <p class="hint hide" id="csvH">Tempel ke Excel atau Google Sheets. Kalau tidak otomatis tersalin, tekan lama dan salin manual.</p>
+  </div>
+</div>
+
+<script>
+var $=function(i){return document.getElementById(i)};
+var KEY='rekap-gb-v3', data={};
+function load(){try{var r=localStorage.getItem(KEY)||localStorage.getItem('rekap-gb-v2');data=r?JSON.parse(r):{}}catch(e){data={}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}}
+var num=function(n){return Math.round(n).toLocaleString('id-ID')};
+var rp=function(n){return (n<0?'-':'')+'Rp '+num(Math.abs(n))};
+var cls=function(n){return n>0?'pos':n<0?'neg':''};
+var esc=function(t){return String(t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})};
+var dm=function(t){return t?t.slice(8)+'/'+t.slice(5,7):'-'};
+var cmp=function(a,b){return a.tgl<b.tgl?-1:a.tgl>b.tgl?1:a.id-b.id};
+function cur(){var m=$('bulan').value;var d=data[m]||(data[m]={});
+  d.saldo=d.saldo||0;d.harga=d.harga||20000;d.rows=d.rows||[];d.owns=d.owns||[];d.exps=d.exps||[];return d}
+function render(){
+  var d=cur(), tm=0,tp=0,tu=0,oq=0,ot=0,tx=0,h='';
+  if(document.activeElement!==$('saldoAwal'))$('saldoAwal').value=d.saldo||'';
+  if(document.activeElement!==$('hargaOwn'))$('hargaOwn').value=d.harga;
+  $('oHarga').placeholder=num(d.harga);
+  var day={};
+  var D=function(t){var k=t||'-';return day[k]||(day[k]={n:0,u:0,o:0,x:0})};
+  d.rows.slice().sort(cmp).forEach(function(r){
+    var m=r.open*r.org,u=(r.u===null||r.u===undefined)?(m-r.pp):r.u;tm+=m;tp+=r.pp;tu+=u;
+    var o=D(r.tgl);o.n++;o.u+=u;
+    h+='<tr><td>'+dm(r.tgl)+'</td><td><span class="tag">'+esc(r.gb||'-')+'</span></td><td>'+num(r.open)+' × '+r.org+'</td><td class="n">'+rp(m)+'</td><td class="n">'+rp(r.pp)+'</td><td class="n '+cls(u)+'">'+rp(u)+'</td><td><button class="ghost" data-k="rows" data-id="'+r.id+'">✕</button></td></tr>';
+  });
+  $('tbGB').innerHTML=h;$('eGB').style.display=d.rows.length?'none':'block';
+  $('tMasuk').textContent=rp(tm);$('tPP').textContent=rp(tp);$('tU').textContent=rp(tu);
+  h='';
+  d.owns.slice().sort(cmp).forEach(function(r){
+    var t=r.qty*r.harga;oq+=r.qty;ot+=t;D(r.tgl).o+=t;
+    h+='<tr><td>'+dm(r.tgl)+'</td><td>'+esc(r.ket||'-')+'</td><td class="n">'+num(r.qty)+'</td><td class="n">'+rp(r.harga)+'</td><td class="n pos">'+rp(t)+'</td><td><button class="ghost" data-k="owns" data-id="'+r.id+'">✕</button></td></tr>';
+  });
+  $('tbOwn').innerHTML=h;$('eOwn').style.display=d.owns.length?'none':'block';
+  $('tOQ').textContent=num(oq);$('tOT').textContent=rp(ot);
+  h='';
+  d.exps.slice().sort(cmp).forEach(function(r){
+    tx+=r.nom;D(r.tgl).x+=r.nom;
+    h+='<tr><td>'+dm(r.tgl)+'</td><td>'+esc(r.ket||'-')+'</td><td class="n neg">'+rp(r.nom)+'</td><td><button class="ghost" data-k="exps" data-id="'+r.id+'">✕</button></td></tr>';
+  });
+  $('tbExp').innerHTML=h;$('eExp').style.display=d.exps.length?'none':'block';
+  $('tX').textContent=rp(tx);
+  var keys=Object.keys(day).sort(),s=+d.saldo||0,h2='',bars=[],best=null;
+  keys.forEach(function(k){var o=day[k],net=o.u+o.o-o.x;s+=net;bars.push({k:k,v:net});
+    if(!best||net>best.v)best={k:k,v:net};
+    h2+='<tr><td>'+dm(k==='-'?'':k)+'</td><td class="n">'+o.n+'</td><td class="n '+cls(o.u)+'">'+rp(o.u)+'</td><td class="n">'+rp(o.o)+'</td><td class="n">'+rp(o.x)+'</td><td class="n '+cls(net)+'">'+rp(net)+'</td><td class="n">'+rp(s)+'</td></tr>'});
+  $('tbDay').innerHTML=h2;$('eDay').style.display=keys.length?'none':'block';
+  var net=tu+ot-tx,hari=keys.length;
+  $('sGB').textContent=d.rows.length;$('sGBi').textContent='Masuk '+rp(tm)+' · PP '+rp(tp);
+  $('sU').textContent=rp(tu);$('sU').className=cls(tu);$('sUi').textContent=d.rows.length?'Rata-rata '+rp(tu/d.rows.length)+' / GB':'';
+  $('sOwn').textContent=rp(ot);$('sOwnI').textContent=num(oq)+' own × '+rp(d.harga);
+  $('sExp').textContent=rp(tx);
+  $('sNet').textContent=rp(net);$('sNet').className=cls(net);
+  $('sNetI').textContent=hari?(best&&best.v>0?'Hari terbaik '+dm(best.k)+' ('+rp(best.v)+')':'Rata-rata '+rp(net/hari)+' / hari'):'';
+  $('sSaldo').textContent=rp((+d.saldo||0)+net);$('sSaldoI').textContent='Saldo awal '+rp(+d.saldo||0);
+  chart(bars);
+}
+function chart(b){
+  var el=$('chart');
+  if(!b.length){el.innerHTML='<div class="empty">Grafik muncul setelah ada data.</div>';return}
+  var W=600,H=170,base=H/2-8,mx=1;b.forEach(function(x){mx=Math.max(mx,Math.abs(x.v))});
+  var bw=Math.min(34,(W-20)/b.length-6),gap=(W-20)/b.length,s='<svg class="ch" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Untung bersih per hari">';
+  s+='<line class="ax" x1="10" x2="'+(W-10)+'" y1="'+base+'" y2="'+base+'"/>';
+  b.forEach(function(x,i){var hh=Math.abs(x.v)/mx*(base-14),cx=10+gap*i+gap/2,y=x.v>=0?base-hh:base;
+    s+='<rect class="'+(x.v>=0?'bp':'bn')+'" x="'+(cx-bw/2)+'" y="'+y+'" width="'+bw+'" height="'+Math.max(hh,1.5)+'" rx="5"><title>'+dm(x.k==='-'?'':x.k)+': '+rp(x.v)+'</title></rect>';
+    s+='<text class="lb" x="'+cx+'" y="'+(H-6)+'">'+(x.k==='-'?'-':x.k.slice(8))+'</text>'});
+  el.innerHTML=s+'</svg>';
+}
+var now=new Date(),z=function(n){return String(n).padStart(2,'0')};
+var today=now.getFullYear()+'-'+z(now.getMonth()+1)+'-'+z(now.getDate());
+$('bulan').value=today.slice(0,7);
+['fTgl','oTgl','xTgl'].forEach(function(i){$(i).value=today});
+$('bulan').onchange=render;
+$('saldoAwal').oninput=function(){cur().saldo=+this.value||0;save();render()};
+$('hargaOwn').oninput=function(){cur().harga=+this.value||0;save();render()};
+$('addGB').onclick=function(){var d=cur(),u=$('fU').value;
+  d.rows.push({id:Date.now(),tgl:$('fTgl').value,gb:$('fGB').value.trim(),open:+$('fOpen').value||0,org:+$('fOrg').value||4,pp:+$('fPP').value||0,u:u===''?null:+u});
+  ['fGB','fPP','fU'].forEach(function(i){$(i).value=''});save();render();$('fGB').focus()};
+$('addOwn').onclick=function(){var d=cur(),h=$('oHarga').value;
+  d.owns.push({id:Date.now(),tgl:$('oTgl').value,ket:$('oKet').value.trim(),qty:+$('oQty').value||1,harga:h===''?d.harga:+h});
+  $('oKet').value='';$('oHarga').value='';$('oQty').value=1;save();render();$('oKet').focus()};
+$('addExp').onclick=function(){var d=cur();
+  d.exps.push({id:Date.now(),tgl:$('xTgl').value,ket:$('xKet').value.trim(),nom:+$('xNom').value||0});
+  $('xKet').value='';$('xNom').value='';save();render();$('xKet').focus()};
+document.body.addEventListener('click',function(e){var t=e.target,id=t.getAttribute('data-id'),k=t.getAttribute('data-k');
+  if(id&&k){var d=cur();d[k]=d[k].filter(function(r){return r.id!=id});save();render()}
+  var tb=t.getAttribute('data-t');
+  if(tb){document.querySelectorAll('.tab').forEach(function(b){b.classList.toggle('on',b===t)});
+    ['gb','own','exp'].forEach(function(n){$('p-'+n).classList.toggle('hide',n!==tb)})}});
+$('resetBtn').onclick=function(){if(confirm('Hapus semua catatan bulan ini?')){data[$('bulan').value]={saldo:0,harga:20000,rows:[],owns:[],exps:[]};save();render()}};
+$('csvBtn').onclick=function(){var d=cur(),L=['Jenis,Tanggal,Keterangan,Open,Orang/Qty,PP/Harga,Untung/Total'];
+  d.rows.slice().sort(cmp).forEach(function(r){var m=r.open*r.org,u=(r.u===null||r.u===undefined)?(m-r.pp):r.u;L.push(['GB',r.tgl,'"'+(r.gb||'')+'"',r.open,r.org,r.pp,u].join(','))});
+  d.owns.slice().sort(cmp).forEach(function(r){L.push(['OWN',r.tgl,'"'+(r.ket||'')+'"','',r.qty,r.harga,r.qty*r.harga].join(','))});
+  d.exps.slice().sort(cmp).forEach(function(r){L.push(['KELUAR',r.tgl,'"'+(r.ket||'')+'"','','','',-r.nom].join(','))});
+  var ta=$('csv');ta.value=L.join('\n');ta.classList.remove('hide');$('csvH').classList.remove('hide');ta.focus();ta.select();
+  try{navigator.clipboard.writeText(ta.value)}catch(e){}};
+load();render();
+</script>
+</body>
+</html>
